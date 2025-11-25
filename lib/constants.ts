@@ -1,0 +1,42 @@
+export const dockerImages = [
+  {
+    id: "mysql",
+    name: "MySQL",
+    image: "mysql:latest",
+    icon: "🗄️",
+    color: "bg-blue-500",
+    description: "MySQL Database",
+  },
+  {
+    id: "postgres",
+    name: "PostgreSQL",
+    image: "postgres:latest",
+    icon: "🐘",
+    color: "bg-indigo-500",
+    description: "PostgreSQL Database",
+  },
+  {
+    id: "redis",
+    name: "Redis",
+    image: "redis:latest",
+    icon: "⚡",
+    color: "bg-red-500",
+    description: "Redis Cache",
+  },
+  {
+    id: "mongodb",
+    name: "MongoDB",
+    image: "mongo:latest",
+    icon: "🍃",
+    color: "bg-green-500",
+    description: "MongoDB Database",
+  },
+  {
+    id: "nginx",
+    name: "Nginx",
+    image: "nginx:latest",
+    icon: "🌐",
+    color: "bg-emerald-500",
+    description: "Nginx Web Server",
+  },
+];

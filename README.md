@@ -1,36 +1,219 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Docker Canvas
+
+A production-ready Docker container management platform with a drag-and-drop interface, built with Next.js.
+
+## Features
+
+- 🔐 **Authentication**: Email/Password + Google OAuth using NextAuth.js
+- 🎨 **Drag & Drop Interface**: Intuitive 20×20 grid canvas for container placement
+- 🐳 **Docker Management**: Create, start, stop, delete containers
+- 📊 **Real-time Status**: Live container status monitoring
+- 📝 **Container Logs**: View logs directly from the UI
+- 💾 **Database Storage**: PostgreSQL with Prisma ORM
+- 🎯 **Type-Safe**: Built with TypeScript
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **Styling**: TailwindCSS
+- **Authentication**: NextAuth.js
+- **Database**: PostgreSQL with Prisma
+- **State Management**: React Query
+- **Drag & Drop**: @dnd-kit
+- **Docker**: Dockerode
+- **Icons**: Lucide React
+
+## Prerequisites
+
+- Node.js 18+ 
+- Docker Desktop (running locally)
+- PostgreSQL database
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone and Install
+
+```bash
+git clone <your-repo-url>
+cd docker-canvas
+npm install
+```
+
+### 2. Environment Setup
+
+Create a `.env` file in the root directory:
+
+```env
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/docker_canvas?schema=public"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your-secret-key-here"
+
+# Google OAuth (Optional)
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+```
+
+**Generate NEXTAUTH_SECRET:**
+```bash
+openssl rand -base64 32
+```
+
+### 3. Database Setup
+
+```bash
+# Generate Prisma Client
+npm run prisma:generate
+
+# Push schema to database
+npm run prisma:push
+
+# (Optional) Open Prisma Studio
+npm run prisma:studio
+```
+
+### 4. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Docker Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Windows
+Docker Desktop should be running. The app connects via named pipe.
 
-## Learn More
+### Linux/Mac
+Docker daemon should be accessible at `/var/run/docker.sock`.
 
-To learn more about Next.js, take a look at the following resources:
+## Available Docker Images
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The platform comes pre-configured with:
+- 🗄️ MySQL
+- 🐘 PostgreSQL
+- ⚡ Redis
+- 🍃 MongoDB
+- 🌐 Nginx
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Usage
 
-## Deploy on Vercel
+1. **Sign Up/Sign In**: Create an account or sign in with Google
+2. **Drag & Drop**: Drag a Docker image from the sidebar to any grid cell
+3. **Container Creation**: The container is automatically created and started
+4. **Manage Containers**: Click on any container to:
+   - View status
+   - Start/Stop
+   - View logs
+   - Delete
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All API routes are protected and require authentication:
+
+- `POST /api/container/create` - Create a new container
+- `POST /api/container/start` - Start a container
+- `POST /api/container/stop` - Stop a container
+- `DELETE /api/container/:id` - Delete a container
+- `GET /api/container/list` - List all user containers
+- `GET /api/container/logs/:id` - Get container logs
+
+## Project Structure
+
+```
+docker-canvas/
+├── app/
+│   ├── api/              # API routes
+│   │   ├── auth/         # Auth endpoints
+│   │   └── container/    # Container management
+│   ├── auth/             # Auth pages
+│   ├── dashboard/        # Main dashboard
+│   └── layout.tsx        # Root layout
+├── components/           # React components
+│   ├── ContainerModal.tsx
+│   ├── DockerImageCard.tsx
+│   ├── Grid.tsx
+│   ├── GridCell.tsx
+│   ├── Navigation.tsx
+│   ├── Providers.tsx
+│   └── Sidebar.tsx
+├── lib/
+│   ├── auth.ts           # NextAuth config
+│   ├── constants.ts      # Docker images config
+│   ├── docker.ts         # Docker service wrapper
+│   └── prisma.ts         # Prisma client
+├── prisma/
+│   └── schema.prisma     # Database schema
+├── types/
+│   └── next-auth.d.ts    # TypeScript definitions
+└── middleware.ts         # Auth middleware
+```
+
+## Database Schema
+
+### User
+- id, name, email, password
+- One-to-many with Containers
+
+### Container
+- id, userId, dockerId, name, image
+- status, gridPosition, ports, environment
+- Timestamps
+
+### Account & Session
+- NextAuth.js managed tables
+
+## Production Deployment
+
+### Environment Variables
+Set all required environment variables in your hosting platform.
+
+### Database
+Use a production PostgreSQL instance (Railway, Supabase, Neon, etc.)
+
+### Docker
+Ensure Docker daemon is accessible on your production server.
+
+### Build
+```bash
+npm run build
+npm start
+```
+
+## Security Considerations
+
+- All API routes are protected with NextAuth middleware
+- Passwords are hashed with bcrypt
+- Container operations are user-isolated
+- CSRF protection via NextAuth
+- Environment variables for secrets
+
+## Troubleshooting
+
+### Docker Connection Issues
+- Ensure Docker Desktop is running
+- Check Docker socket permissions (Linux/Mac)
+- Verify DOCKER_HOST environment variable
+
+### Database Connection
+- Verify DATABASE_URL is correct
+- Check PostgreSQL is running
+- Run `npm run prisma:push` to sync schema
+
+### Authentication Issues
+- Verify NEXTAUTH_SECRET is set
+- Check NEXTAUTH_URL matches your domain
+- Ensure Google OAuth credentials are correct (if using)
+
+## License
+
+MIT
+
+## Contributing
+
+Contributions are welcome! Please open an issue or submit a pull request.
+
